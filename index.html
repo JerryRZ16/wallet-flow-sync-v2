@@ -455,4 +455,31 @@
                         <i class="fa fa-times text-xl"></i>
                     </button>
                 </div>
-                <!-- 弹窗内部标签页 -->
+                <!-- 弹窗内部标签页 --><script>
+    function switchTab(tabName) {
+        document.querySelectorAll([id^=page-]).forEach(page => {
+            page.classList.add("hidden");
+        });
+        document.querySelectorAll([id^=tab-]).forEach(tab => {
+            tab.classList.remove("border-primary", "text-white");
+            tab.classList.add("border-transparent", "text-dark-400");
+        });
+        document.getElementById(`page-${tabName}`).classList.remove("hidden");
+        const activeTab = document.getElementById(`tab-${tabName}`);
+        activeTab.classList.add("border-primary", "text-white");
+        activeTab.classList.remove("border-transparent", "text-dark-400");
+    }
+    function openAddSceneModal() {
+        document.getElementById("modal-title").textContent = "新增业务场景";
+        document.getElementById("scene-modal").classList.remove("hidden");
+    }
+    function openEditSceneModal() {
+        document.getElementById("modal-title").textContent = "编辑业务场景";
+        document.getElementById("scene-modal").classList.remove("hidden");
+    }
+    function closeSceneModal() {
+        document.getElementById("scene-modal").classList.add("hidden");
+    }
+</script>
+</body>
+</html>
