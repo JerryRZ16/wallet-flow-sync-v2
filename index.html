@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>钱包流水同步财务中台 | Wallet Flow Sync Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#6366F1',
+                        success: '#10B981',
+                        warning: '#F59E0B',
+                        danger: '#EF4444',
+                        dark: {
+                            50: '#F9FAFB',
+                            100: '#F3F4F6',
+                            200: '#E5E7EB',
+                            300: '#D1D5DB',
+                            400: '#9CA3AF',
+                            500: '#6B7280',
+                            600: '#4B5563',
+                            700: '#374151',
+                            800: '#1F2937',
+                            900: '#111827',
+                            950: '#0F172A'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-hidden::-webkit-scrollbar {
+                display: none;
+            }
+            .scrollbar-hidden {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .text-balance {
+                text-wrap: balance;
+            }
+        }
+    </style>
+</head>
+<body class="bg-dark-950 text-dark-100 font-sans min-h-screen">
+    <div id="app" class="min-h-screen">
+        <!-- 顶部导航 -->
+        <header class="sticky top-0 z-50 border-b border-dark-700 bg-dark-900/90 backdrop-blur-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg">
+                        <i class="fa fa-exchange text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-white">钱包流水同步中台</h1>
+                        <p class="text-xs text-dark-400">Wallet Flow Sync Platform v2.0</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="w-8 h-8 rounded-full bg-dark-800 flex items-center justify-center text-dark-300 hover:bg-dark-700 transition-colors">
+                        <i class="fa fa-bell"></i>
+                    </button>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white font-medium">
+                            Z
+                        </div>
+                        <span class="text-sm font-medium">邹鎏镭</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <!-- 主导航 -->
+        <nav class="bg-dark-900 border-b border-dark-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex space-x-1">
+                    <button onclick="switchTab('scene')" id="tab-scene" class="flex items-center px-4 py-3 text-sm font-medium text-white border-b-2 border-primary">
+                        <i class="fa fa-cog mr-2"></i> 场景配置
+                    </button>
+                    <button onclick="switchTab('record')" id="tab-record" class="flex items-center px-4 py-3 text-sm font-medium text-dark-400 hover:text-white border-b-2 border-transparent transition-colors">
+                        <i class="fa fa-list-alt mr-2"></i> 推送记录
+                    </button>
+                    <button onclick="switchTab('reconciliation')" id="tab-reconciliation" class="flex items-center px-4 py-3 text-sm font-medium text-dark-400 hover:text-white border-b-2 border-transparent transition-colors">
+                        <i class="fa fa-check-square-o mr-2"></i> 对账中心
+                    </button>
+                    <button onclick="switchTab('alarm')" id="tab-alarm" class="flex items-center px-4 py-3 text-sm font-medium text-dark-400 hover:text-white border-b-2 border-transparent transition-colors">
+                        <i class="fa fa-bell mr-2"></i> 异常告警
+                    </button>
+                </div>
+            </div>
+        </nav>
+        <!-- 主内容区 -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- 场景配置管理页面 -->
+            <div id="page-scene" class="space-y-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">业务推送场景配置</h2>
+                        <p class="text-dark-400 text-sm mt-1">管理不同业务场景的流水推送规则与映射关系</p>
+                    </div>
+                    <button onclick="openAddSceneModal()" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg transition-all shadow-lg hover:shadow-primary/20 flex items-center">
+                        <i class="fa fa-plus mr-2"></i> 新增场景
+                    </button>
+                </div>
+                <!-- 统计卡片 -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-dark-800 rounded-xl p-6 border border-dark-700 shadow-md hover:shadow-lg transition-all">
+                        <div class="flex items-center justify-between">
+                            <p class="text-dark-400 text-sm">总场景数</p>
+                            <span class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                                <i class="fa fa-cubes"></i>
+                            </span>
+                        </div>
+                        <p class="text-3xl font-bold mt-2">3</p>
+                        <p class="text-success text-xs mt-1"><i class="fa fa-arrow-up mr-1"></i> 1个新增本月</p>
+                    </div>
+                    <div class="bg-dark-800 rounded-xl p-6 border border-dark-700 shadow-md hover:shadow-lg transition-all">
+                        <div class="flex items-center justify-between">
+                            <p class="text-dark-400 text-sm">启用场景</p>
+                            <span class="w-8 h-8 rounded-lg bg-success/10 flex items-center justify-center text-success">
+                                <i class="fa fa-check-circle"></i>
+                            </span>
+                        </div>
+                        <p class="text-3xl font-bold mt-2">3</p>
+                        <p class="text-success text-xs mt-1">100% 启用率</p>
+                    </div>
+                    <div class="bg-dark-800 rounded-xl p-6 border border-dark-700 shadow-md hover:shadow-lg transition-all">
+                        <div class="flex items-center justify-between">
+                            <p class="text-dark-400 text-sm">合并支付场景</p>
+                            <span class="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary">
+                                <i class="fa fa-sitemap"></i>
+                            </span>
+                        </div>
+                        <p class="text-3xl font-bold mt-2">2</p>
+                        <p class="text-dark-400 text-xs mt-1">供应链 + 管理费用</p>
+                    </div>
+                    <div class="bg-dark-800 rounded-xl p-6 border border-dark-700 shadow-md hover:shadow-lg transition-all">
+                        <div class="flex items-center justify-between">
+                            <p class="text-dark-400 text-sm">今日推送量</p>
+                            <span class="w-8 h-8 rounded-lg bg-warning/10 flex items-center justify-center text-warning">
+                                <i class="fa fa-exchange"></i>
+                            </span>
+                        </div>
+                        <p class="text-3xl font-bold mt-2">1.2k</p>
+                        <p class="text-success text-xs mt-1"><i class="fa fa-check mr-1"></i> 99.8% 成功率</p>
+                    </div>
+                </div>
+                <!-- 筛选栏 -->
+                <div class="bg-dark-800 rounded-xl p-6 border border-dark-700 shadow-md">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-dark-300 mb-2">业务类型</label>
+                            <select class="w-full bg-dark-900 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                <option value="">全部</option>
+                                <option value="supply_chain">供应链付款</option>
+                                <option value="management_fee">管理费用付款</option>
+                                <option value="recharge">充值</option>
+                                <option value="withdraw">提现</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-dark-300 mb-2">状态</label>
+                            <select class="w-full bg-dark-900 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                <option value="">全部</option>
+                                <option value="1">启用</option>
+                                <option value="0">禁用</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button class="w-full bg-dark-700 hover:bg-dark-600 text-white px-4 py-2 rounded-lg transition-colors flex items-center justify-center">
+                                <i class="fa fa-search mr-2"></i> 查询
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- 列表 -->
+                <div class="bg-dark-800 rounded-xl border border-dark-700 shadow-md overflow-hidden">
+                    <table class="min-w-full divide-y divide-dark-700">
+                        <thead class="bg-dark-900">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-dark-400 uppercase tracking-wider">场景编码</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-dark-400 uppercase tracking-wider">场景名称</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-dark-400 uppercase tracking-wider">业务类型</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-dark-400 uppercase tracking-wider">合并支付</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-dark-400 uppercase tracking-wider">状态</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-dark-400 uppercase tracking-wider">创建时间</th>
+                                <th class="px-6 py-4 text-right text-xs font-medium text-dark-400 uppercase tracking-wider">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-dark-700">
+                            <tr class="hover:bg-dark-700/50 transition-colors">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-primary">supply_chain_pay</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">供应链合并支付</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-300">供应链付款</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-success/10 text-success">是</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-success/10 text-success flex items-center w-fit">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-success mr-1.5"></span>
+                                        启用
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-400">2026-04-01 10:00</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm space-x-3">
+                                    <button onclick="openEditSceneModal()" class="text-primary hover:text-primary/80 transition-colors">编辑</button>
+                                    <button class="text-warning hover:text-warning/80 transition-colors">测试</button>
+                                    <button class="text-dark-400 hover:text-white transition-colors">版本</button>
+                                    <button class="text-danger hover:text-danger/80 transition-colors">禁用</button>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-dark-700/50 transition-colors">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-primary">management_fee_pay</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">管理费用合并支付</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-300">管理费用付款</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-success/10 text-success">是</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-success/10 text-success flex items-center w-fit">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-success mr-1.5"></span>
+                                        启用
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-400">2026-04-02 14:30</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm space-x-3">
+                                    <button onclick="openEditSceneModal()" class="text-primary hover:text-primary/80 transition-colors">编辑</button>
+                                    <button class="text-warning hover:text-warning/80 transition-colors">测试</button>
+                                    <button class="text-dark-400 hover:text-white transition-colors">版本</button>
+                                    <button class="text-danger hover:text-danger/80 transition-colors">禁用</button>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-dark-700/50 transition-colors">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-primary">recharge</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">钱包充值</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-300">充值</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-dark-700 text-dark-400">否</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-success/10 text-success flex items-center w-fit">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-success mr-1.5"></span>
+                                        启用
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-400">2026-03-15 09:20</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm space-x-3">
+                                    <button onclick="openEditSceneModal()" class="text-primary hover:text-primary/80 transition-colors">编辑</button>
+                                    <button class="text-warning hover:text-warning/80 transition-colors">测试</button>
+                                    <button class="text-dark-400 hover:text-white transition-colors">版本</button>
+                                    <button class="text-danger hover:text-danger/80 transition-colors">禁用</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="px-6 py-4 border-t border-dark-700 flex justify-between items-center text-sm text-dark-400">
+                        <span>共 3 条记录</span>
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 rounded bg-dark-700 text-dark-400 hover:bg-dark-600 transition-colors text-xs" disabled>上一页</button>
+                            <button class="px-3 py-1 rounded bg-primary text-white text-xs">1</button>
+                            <button class="px-3 py-1 rounded bg-dark-700 text-dark-400 hover:bg-dark-600 transition-colors text-xs" disabled>下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- 推送记录查询页面 -->
+            <div id="page-record" class="space-y-6 hidden">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">流水推送记录</h2>
+                        <p class="text-dark-400 text-sm mt-1">查询所有流水的推送状态与详细信息</p>
+                    </div>
+                    <button class="bg-dark-700 hover:bg-dark-600 text-white px-4 py-2 rounded-lg transition-colors flex items-center">
+                        <i class="fa fa-download mr-2"></i> 导出
+                    </button>
+                </div>
+                <!-- 筛选栏 -->
+                <div class="bg-dark-800 rounded-xl p-6 border border-dark-700 shadow-md">
+                    <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-dark-300 mb-2">推送日期</label>
+                            <input type="date" class="w-full bg-dark-900 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" value="2026-04-03">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-dark-300 mb-2">业务场景</label>
+                            <select class="w-full bg-dark-900 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                <option value="">全部</option>
+                                <option value="supply_chain_pay">供应链合并支付</option>
+                                <option value="management_fee_pay">管理费用合并支付</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-dark-300 mb-2">推送状态</label>
+                            <select class="w-full bg-dark-900 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                <option value="">全部</option>
+                                <option value="success">推送成功</option>
+                                <option value="fail">推送失败</option>
+                                <option value="retry">重试中</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-dark-300 mb-2">订单号</label>
+                            <input type="text" placeholder="请输入订单号" class="w-full bg-dark-900 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-dark-300 mb-2">门店编码</label>
+                            <input type="text" placeholder="请输入门店编码" class="w-full bg-dark-900 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                        </div>
+                        <div class="flex items-end">
+                            <button class="w-full bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg transition-colors flex items-center justify-center">
+                                <i class="fa fa-search mr-2"></i> 查询
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- 列表 -->
+                <div class="bg-dark-800 rounded-xl border border-dark-700 shadow-md overflow-hidden">
+                    <table class="min-w-full divide-y divide-dark-700">
+                        <thead class="bg-dark-900">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-dark-400 uppercase tracking-wider">流水号</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-dark-400 uppercase tracking-wider">订单号</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-dark-400 uppercase tracking-wider">业务场景</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-dark-400 uppercase tracking-wider">门店编码</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-dark-400 uppercase tracking-wider">交易金额</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-dark-400 uppercase tracking-wider">推送状态</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-dark-400 uppercase tracking-wider">推送时间</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-dark-400 uppercase tracking-wider">重试次数</th>
+                                <th class="px-6 py-4 text-right text-xs font-medium text-dark-400 uppercase tracking-wider">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-dark-700">
+                            <tr class="hover:bg-dark-700/50 transition-colors">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-dark-300">FL2026040300001</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-white">SC202604030001</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-300">供应链合并支付</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-300">SH001</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-success">¥2,500.00</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-success/10 text-success">推送成功</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-400">2026-04-03 01:00</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-400">0</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm">
+                                    <button class="text-primary hover:text-primary/80 transition-colors">详情</button>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-dark-700/50 transition-colors">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-dark-300">FL2026040300002</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-white">MF202604030001</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-300">管理费用合并支付</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-300">SH002</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-success">¥1,200.00</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-success/10 text-success">推送成功</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-400">2026-04-03 01:00</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-400">0</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm">
+                                    <button class="text-primary hover:text-primary/80 transition-colors">详情</button>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-dark-700/50 transition-colors">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-dark-300">FL2026040300003</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-white">SC202604030002</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-300">供应链合并支付</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-300">BJ001</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-danger">¥5,800.00</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-danger/10 text-danger">推送失败</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-400">2026-04-03 01:00</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-dark-400">3</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm space-x-3">
+                                    <button class="text-primary hover:text-primary/80 transition-colors">详情</button>
+                                    <button class="text-warning hover:text-warning/80 transition-colors">重推</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- 对账中心页面 -->
+            <div id="page-reconciliation" class="space-y-6 hidden">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">对账中心</h2>
+                        <p class="text-dark-400 text-sm mt-1">核对钱包流水与财务中台数据一致性</p>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button class="bg-dark-700 hover:bg-dark-600 text-white px-4 py-2 rounded-lg transition-colors flex items-center">
+                            <i class="fa fa-refresh mr-2"></i> 手动对账
+                        </button>
+                        <button class="bg-dark-700 hover:bg-dark-600 text-white px-4 py-2 rounded-lg transition-colors flex items-center">
+                            <i class="fa fa-download mr-2"></i> 导出报表
+                        </button>
+                    </div>
+                </div>
+                <!-- 统计卡片 -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-dark-800 rounded-xl p-6 border border-dark-700 shadow-md hover:shadow-lg transition-all">
+                        <p class="text-dark-400 text-sm mb-1">对账日期</p>
+                        <p class="text-2xl font-semibold text-white">2026-04-03</p>
+                    </div>
+                    <div class="bg-dark-800 rounded-xl p-6 border border-dark-700 shadow-md hover:shadow-lg transition-all">
+                        <p class="text-dark-400 text-sm mb-1">钱包流水笔数</p>
+                        <p class="text-2xl font-semibold text-white">1,256</p>
+                    </div>
+                    <div class="bg-dark-800 rounded-xl p-6 border border-dark-700 shadow-md hover:shadow-lg transition-all">
+                        <p class="text-dark-400 text-sm mb-1">财务中台接收笔数</p>
+                        <p class="text-2xl font-semibold text-white">1,255</p>
+                    </div>
+                    <div class="bg-dark-800 rounded-xl p-6 border border-dark-700 shadow-md hover:shadow-lg transition-all">
+                        <p class="text-dark-400 text-sm mb-1">对账状态</p>
+                        <p class="text-2xl font-semibold text-warning">存在差异</p>
+                    </div>
+                </div>
+            </div>
+            <!-- 异常告警中心页面 -->
+            <div id="page-alarm" class="space-y-6 hidden">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">异常告警中心</h2>
+                        <p class="text-dark-400 text-sm mt-1">处理推送异常与匹配失败记录</p>
+                    </div>
+                    <button class="bg-dark-700 hover:bg-dark-600 text-white px-4 py-2 rounded-lg transition-colors flex items-center">
+                        <i class="fa fa-cog mr-2"></i> 告警配置
+                    </button>
+                </div>
+            </div>
+        </main>
+        <!-- 新增/编辑场景弹窗 -->
+        <div id="scene-modal" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center hidden">
+            <div class="bg-dark-800 rounded-xl shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto border border-dark-700 animate-slide-up">
+                <div class="p-6 border-b border-dark-700 flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-white" id="modal-title">新增业务场景</h3>
+                    <button onclick="closeSceneModal()" class="text-dark-400 hover:text-white transition-colors">
+                        <i class="fa fa-times text-xl"></i>
+                    </button>
+                </div>
+                <!-- 弹窗内部标签页 -->
